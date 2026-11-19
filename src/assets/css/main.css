@@ -1,0 +1,1335 @@
+/* ------------------------------------------------------------------------- *
+ * Répertoire des architectes diocésains — feuille de style unique.
+ *
+ * La mise en page reprend celle de l'édition d'origine (ELEC/diple) : un fil
+ * d'Ariane, une colonne de navigation à gauche, la colonne d'article à droite.
+ * ------------------------------------------------------------------------- */
+
+:root {
+  --bg: #ffffff;
+  /* Le corps des autres applications de l'équipe : un gris très pâle, légèrement vert, et non
+     plus un ivoire. C'est lui qui donne à la page son air de famille avant même la couleur de
+     la chrome. (ECCO : `$beige-lighter #EFF0EB`.) */
+  --bg-soft: #eff0eb;
+  --bg-nav: #f0eeea;
+  --ink: #1c1a17;
+  --ink-soft: #585149;
+  --rule: #d4d6cf;
+  --rule-strong: #b9b1a5;
+  --link: #7a2518;
+  --link-visited: #b9b1a5;
+  --highlight: #fdf2b8;
+  --accent: #00445e;
+  /* le même bleu, éclairci pour les fonds d'encre où `--accent` s'éteint : 5,73:1 contre 1,54 */
+  --accent-light: #4da3c7;
+  /* la couleur du signe : le A-compas du favicon, de la colonne des noms et des facettes.
+     Une seule valeur pour les trois, le favicon la lisant ici même au chargement. */
+  --mark: #1c1a17;
+  --disc: #b9b1a5;
+  /* ------------------------------------------------------------------ la chrome
+     Le bandeau, le filet qui le souligne et le bloc de titre du pied. Les valeurs viennent
+     d'ECCO (Lettres) : `rgba(127, 0, 56)` pour la barre, `#C00055` pour les accents vifs,
+     `#4C4949` pour le pied. L'encre du texte n'y touche pas — c'est un jeton à part, de sorte
+     qu'on puisse changer la couleur de la maison sans toucher à la couleur de la lecture.
+     Le blanc donne 10,7:1 sur ce bordeaux, et le rosé pâle du titre 8,5:1. */
+  --chrome: #7f0038;
+  --chrome-light: #c00055;
+  --chrome-text: #f0dde4;
+  --footer-bg: #4c4949;
+  /* La colonne du site, et la seule : le bandeau, le fil d'Ariane, le corps et le pied la
+     lisent tous, de sorte que la page entière se resserre ou s'élargit d'un seul réglage. */
+  --page-width: 64rem;
+  --facets-width: 15rem;
+  /* Deux familles, et deux seulement : une didone pour ce qui nomme, une linéale pour ce qui se
+     lit et ce qui se manœuvre. Les deux sont auto-hébergées (voir main.js) : aucun appel à Google
+     Fonts depuis le site publié. `--font-ui` reste nommée là où l'intention est « élément
+     d'interface », de sorte que la distinction puisse être rétablie sans tout reprendre. */
+  --font-display: 'Bodoni Moda', 'Didot', 'Bodoni MT', Georgia, serif;
+  --font-text: 'Jost', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-ui: var(--font-text);
+  /* 5 px, le rayon des boutons et des champs d'ECCO : assez pour adoucir l'angle, pas assez
+     pour faire une pastille. */
+  --radius: 5px;
+
+  /* ------------------------------------------------------------------ échelle typographique
+     Trois niveaux de texte et trois de titre, sur le modèle de dots-vue : un jeu de valeurs pour
+     le poste de travail, un autre pour l'écran étroit, les rapports entre niveaux restant les
+     mêmes de part et d'autre.
+
+     Le plancher est de 16 px au poste de travail — rien n'y descend plus bas — et de 13 px sur
+     écran étroit, où la place manque. Les champs de saisie font exception dans l'autre sens : ils
+     gardent leurs 16 px partout, sans quoi iOS agrandit la page au focus.
+
+     Si l'interface paraît trop présente, c'est `--t-ui` et `--t-note` qu'il faut baisser, et eux
+     seuls : 14 ou 15 px y rendent une hiérarchie sous le texte courant. */
+  --t-base: 16px;      /* ce qui se lit : notices, tableau, listes */
+  --t-ui: 16px;        /* ce qui se manœuvre : barres, facettes, boutons, étiquettes */
+  --t-note: 16px;      /* ce qui accompagne : effectifs, mentions, légendes */
+  --t-h3: 1.125rem;    /* 18 px */
+  --t-h2: 1.3125rem;   /* 21 px */
+  --t-h1: 1.75rem;     /* 28 px */
+  --t-number: 1.5rem;  /* les chiffres de la page de présentation */
+  --t-logo: 2.45rem;   /* le titre du site */
+  --line-height: 1.62;
+}
+
+/* Écran étroit : le plancher descend à 13 px, les rapports entre niveaux sont conservés. */
+@media (max-width: 48rem) {
+  :root {
+    --t-base: 15px;
+    --t-ui: 13px;
+    --t-note: 13px;
+    --t-h3: 1.0625rem;
+    --t-h2: 1.1875rem;
+    --t-h1: 1.5rem;
+    --t-number: 1.3rem;
+    --t-logo: 1.6rem;
+    --line-height: 1.55;
+  }
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg-soft);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--t-base);
+  line-height: var(--line-height);
+}
+
+a { color: var(--link); text-decoration: none; border-bottom: 1px solid rgba(122, 37, 24, 0.3); }
+a:hover { border-bottom-color: currentColor; }
+a:visited { color: var(--link-visited); }
+a.external::after { content: ' ↗'; font-size: 0.8em; vertical-align: 0.1em; }
+
+mark { background: var(--highlight); padding: 0 0.1em; }
+
+/* ------------------------------------------------------------------ ossature */
+/* `position` et `z-index` font de la page un contexte d'empilement : le fond s'y glisse en
+   z-index négatif, donc sous tout son contenu. */
+.page { display: flex; min-height: 100vh; flex-direction: column; position: relative; z-index: 0; }
+
+.banner {
+  background: var(--chrome);
+  color: #fff;
+  border-bottom: 3px solid var(--chrome-light);
+}
+/* Le titre est la marque : ses trois initiales sont les lettres dessinées, posées dans le texte.
+   `.initial` ne contient aucune valeur devinée — voir SiteTitle.vue : hauteur de capitale de
+   Bodoni Moda (0,75 em) rapportée à la boîte de la lettre (64 unités pour 48 de capitale), d'où
+   une hauteur de 1 em et une ligne de pied à 0,125 em sous la boîte. */
+/* `margin: 0` : c'est un paragraphe, et ses marges par défaut fausseraient le centrage du
+   bandeau — le logo se trouvait à dix-huit pixels au-dessus des capitales. */
+.logotype {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-logo);
+  line-height: 1.08;
+  color: var(--chrome-text);
+}
+/* le titre attend ses polices avant de se montrer : voir SiteTitle.vue, qui en donne la raison —
+   `visibility` plutôt que `display`, pour que la place soit tenue et que le bandeau ne saute pas */
+.logotype--waiting { visibility: hidden; }
+.logotype a { color: inherit; border: 0; }
+.logotype a:hover .initial { color: #fff; }
+/* Le titre se coupe entre ses mots quand la place manque, et seulement là : aucune espace ne
+   sépare une capitale de la suite de son mot, et c'est aux espaces que les lignes se coupent.
+   Surtout, pas de `nowrap` ici : la ligne serait alors infiniment large, les mots en
+   `inline-block` prendraient leur largeur maximale et le titre déborderait au lieu de passer à la
+   ligne. */
+.logotype__words { white-space: normal; }
+/* La mention de siècle portait `#8d857a`, lisible sur l'encre et presque effacée sur la
+   pastille (1,72:1) : elle prend l'encre du titre, dont elle ne se distingue plus que par le
+   corps. */
+.logotype__suffix { font-size: 0.5em; color: inherit; margin-left: 0.45em; white-space: nowrap; }
+/* l'approche rend à la lettre suivante la place que prend le dépassement des arêtes */
+.initial { display: inline-block; height: 1em; vertical-align: -0.125em; margin-right: 0.05em; }
+
+/* ------------------------------------------------------- l'entrée du titre
+   À l'arrivée, le titre s'écrit comme il a été dessiné : les lignes de construction se tracent,
+   la capitale vient s'y poser, le mot suit. Les trois groupes se décalent de 0,16 s, de sorte que
+   la lecture aille de gauche à droite.
+
+   Les états de départ sont dans les keyframes et non dans les règles de base, et les animations
+   portent `backwards` : hors animation — autre contexte, mouvement refusé — tout reste visible,
+   rien n'a besoin d'être rétabli.
+
+   `pathLength="1"` sur chaque trait ramène toutes les longueurs à l'unité : un seul jeu de valeurs
+   suffit alors à les faire tracer, quelle que soit leur longueur réelle. */
+@keyframes trace-arete {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes encrage {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes venue-mot {
+  from { opacity: 0; transform: translateX(-0.12em); }
+  to { opacity: 1; transform: none; }
+}
+
+.letter--drawn .letter__stroke {
+  stroke-dasharray: 1;
+  animation: trace-arete 0.45s ease-out backwards;
+  animation-delay: calc(var(--rank, 0) * 0.16s + var(--i, 0) * 0.045s);
+}
+.letter--drawn .letter__body {
+  animation: encrage 0.35s ease-out backwards;
+  animation-delay: calc(var(--rank, 0) * 0.16s + 0.42s);
+}
+/* Une capitale et le mot qu'elle ouvre forment un groupe insécable ; les espaces qui séparent les
+   groupes sont dans le gabarit, hors des groupes, et ce sont les seuls endroits où le titre peut
+   se couper. `inline-block` sur le mot est nécessaire pour que la translation de l'entrée prenne,
+   mais c'est aussi ce qui autorisait le navigateur à couper entre la capitale et son mot. */
+.logotype__group { white-space: nowrap; }
+.logotype__word { display: inline-block; }
+.logotype__words--entering .logotype__word,
+.logotype .logotype__suffix.logotype__word {
+  animation: venue-mot 0.4s ease-out backwards;
+  animation-delay: calc(var(--rank, 0) * 0.16s + 0.58s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter--drawn .letter__stroke,
+  .letter--drawn .letter__body,
+  .logotype__words--entering .logotype__word,
+  .logotype .logotype__suffix.logotype__word {
+    animation: none;
+  }
+}
+
+/* le monogramme R·A·D seul, hors du titre : trois carrés de même gabarit, légèrement espacés
+   pour que les arêtes prolongées de l'un n'entrent pas dans l'autre */
+.monogram { display: flex; align-items: center; gap: 0.12rem; }
+.monogram .letter { height: 2.75rem; width: 2.75rem; display: block; }
+
+.banner__inner {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  /* la bande respire : le titre a grossi, et l'aplat clair demande plus de marge au-dessus
+     et au-dessous qu'un simple bandeau d'encre */
+  padding: 1.7rem 1.5rem;
+  display: flex;
+  /* les trois éléments se centrent les uns sur les autres ; en `baseline`, le logo venait poser
+     son bas sur la ligne de base du titre et se retrouvait trop haut */
+  align-items: center;
+  gap: 0.35rem 1rem;
+  flex-wrap: wrap;
+}
+/* le logo de l'École ouvre le bandeau, à gauche du titre et centré sur sa hauteur */
+.banner__enc { display: flex; flex: 0 0 auto; border: 0; }
+.banner__enc img { display: block; width: auto; height: 2.9rem; }
+/* Le logo de l'API est celui de la barre de navigation des sites DOTS, fait pour un fond clair :
+   un losange d'encre portant le mot en réserve. `invert` le retourne pour le fond sombre, et comme
+   le dessin est en noir et blanc l'inversion est exacte et n'introduit aucune teinte. */
+.banner__api { display: flex; border: 0; }
+.banner__api img { display: block; width: auto; height: 2.2rem; filter: invert(1); }
+.banner__api:hover img { opacity: 0.85; }
+.banner__links { margin-left: auto; display: flex; align-items: center; gap: 1rem; }
+.banner__links a { color: var(--chrome-text); border: 0; }
+.banner__links a:hover { color: #fff; text-decoration: underline; }
+
+.breadcrumb {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0.5rem 1.5rem;
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  color: var(--ink-soft);
+}
+.breadcrumb a { border: 0; }
+.breadcrumb span + span::before { content: ' » '; color: var(--rule-strong); }
+
+.container {
+  max-width: var(--page-width);
+  margin: 0 auto 2rem;
+  padding: 0 1.5rem;
+  display: block;
+  width: 100%;
+}
+
+/* -------------------------------------------------------------- navigation */
+
+button,
+.button {
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  padding: 0.38rem 0.75rem;
+  border: 1px solid var(--rule-strong);
+  background: #fff;
+  color: var(--ink);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+button:hover, .button:hover { background: var(--bg-soft); }
+/* Un lien qui quitte la liste pour un index se donne pour ce qu'il est : un bouton. La forme dit
+   le saut, la flèche et le soulignement n'ont donc plus d'office. Les deux déclarations de couleur
+   sont nécessaires : `a:visited` l'emporterait sinon en spécificité sur la classe. */
+.button { display: inline-block; text-decoration: none; }
+.button, .button:visited { color: var(--ink); border-color: var(--rule-strong); }
+.button--slim { padding: 0.12rem 0.45rem; font-size: var(--t-note); font-weight: 500; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary:hover { background: #1d4254; }
+/* Le bouton de recherche dit l'attente : son libellé passe à « En cours » et une bande claire
+   balaie son fond. La largeur minimale tient les deux libellés, sans quoi la barre sauterait au
+   moment même où l'on cherche à la stabiliser. */
+button.primary { min-width: 7.5rem; }
+button.primary--busy {
+  /* bande large et fond de deux cadratins : la lueur est alors visible à tout instant du cycle,
+     là où une bande étroite disparaît la moitié du temps et donne un clignotement */
+  background-image: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 255, 255, 0) 80%
+  );
+  background-size: 200% 100%;
+  animation: balayage 1.15s linear infinite;
+}
+@keyframes balayage {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button.primary--busy { animation: none; background-image: none; opacity: 0.75; }
+}
+button:disabled { opacity: 0.45; cursor: default; }
+
+/* ----------------------------------------------------------------- article */
+.article {
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1.6rem 2rem 2.2rem;
+  min-height: 60vh;
+}
+/* Les titres de page sont en Jost, comme le reste : la didone est réservée au titre du site, qui
+   est une marque et non un niveau de titre. Le corps est repris en conséquence — une géométrique
+   tient moins de place qu'une didone à hauteur de capitale égale. */
+.article h1 {
+  font-family: var(--font-text);
+  font-size: var(--t-h1);
+  line-height: 1.25;
+  margin: 0 0 1rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.article h1 .count { font-family: var(--font-ui); font-size: var(--t-ui); font-weight: 400; color: var(--ink-soft); }
+.article h2 { font-family: var(--font-text); font-size: var(--t-h2); margin: 2rem 0 0.6rem; font-weight: 600; }
+.article h3 { font-family: var(--font-text); font-size: var(--t-h3); margin: 1.4rem 0 0.4rem; font-weight: 600; }
+.article p { margin: 0 0 0.85rem; }
+/* le dernier paragraphe ne creuse pas le bas de son conteneur — cellule de tableau comprise,
+   où la marge sert à séparer les communes de la citation et n'a plus d'objet après elle */
+.article p:last-child { margin-bottom: 0; }
+.article blockquote {
+  margin: 0.9rem 0 1rem;
+  padding: 0.1rem 0 0.1rem 1.1rem;
+  border-left: 3px solid var(--rule-strong);
+  color: var(--ink-soft);
+  font-size: var(--t-base);
+}
+.article ul, .article ol { margin: 0 0 1rem; padding-left: 1.4rem; }
+.article li { margin: 0.15rem 0; }
+.lede { color: var(--ink-soft); font-family: var(--font-ui); font-size: var(--t-ui); margin-bottom: 1.4rem; }
+
+/* ------------------------------------------------------------------- index */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+  padding-bottom: 1rem;
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+}
+.field { display: flex; flex-direction: column; gap: 0.25rem; }
+.field label { font-size: var(--t-ui); color: var(--ink-soft); }
+
+/* Le champ de recherche porte sa propre croix d'effacement, en pastille au bord droit. Elle ne
+   disparaît pas d'un coup quand il n'y a plus rien à effacer : elle se retire en s'amenuisant,
+   et revient de même — c'est à quoi sert la transition, et c'est pourquoi le bouton reste dans
+   la page au lieu d'être conditionné par un `v-if`. */
+.field--search { position: relative; }
+.field--search input { padding-right: 2.2rem; }
+.field__clear {
+  position: absolute;
+  top: 50%;
+  right: 0.45rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rule-strong);
+  color: var(--bg);
+  font-size: var(--t-base);
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-50%) scale(0.5);
+  pointer-events: none;
+  transition: opacity 0.16s ease-out, transform 0.16s ease-out, background-color 0.16s ease-out;
+}
+.field__clear--visible {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+  pointer-events: auto;
+}
+.field__clear:hover { background: var(--link); }
+.field__clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .field__clear { transition: none; }
+}
+/* Seize pixels au moins pour tout ce qui se saisit : en deçà, iOS agrandit la page dès qu'un champ
+   prend le focus, et l'on en ressort décadré. `max()` tient ce plancher sans rapetisser un champ
+   que son contexte aurait voulu plus grand. La règle vise l'élément, de sorte qu'aucun champ
+   ajouté plus tard n'y échappe. */
+input, select, textarea { font-size: max(16px, 1em); }
+
+.field input, .field select {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  font: inherit;
+  background: #fff;
+  min-width: 11rem;
+}
+.toolbar .total { margin-left: auto; align-self: center; color: var(--ink-soft); }
+
+/* Une seule hauteur pour toute la barre. Le plancher de 16 px a grandi les champs sans grandir les
+   boutons, qui s'écrivent plus petit : la mesure est donc posée ici pour les deux, les boutons
+   centrant d'eux-mêmes leur libellé. La croix d'effacement en est exceptée : elle n'est pas un
+   élément de la barre mais du champ, et la hauteur commune en ferait une ellipse. */
+.toolbar input,
+.toolbar select,
+.toolbar button:not(.field__clear),
+.toolbar .button {
+  height: 2.3rem;
+}
+
+.letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 1.1rem;
+  padding-bottom: 1rem;
+  font-family: var(--font-ui);
+}
+.letters button {
+  min-width: 2rem;
+  padding: 0.22rem 0.35rem;
+  font-size: var(--t-ui);
+}
+.letters button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* les effectifs sont des annotations attachées à leur lettre, non du texte à lire : ils
+   restent proportionnels au libellé plutôt que de suivre le plancher */
+.letters button .n { font-size: 0.75em; color: var(--ink-soft); margin-left: 0.15rem; }
+.letters button.active .n { color: #cfe0e9; }
+
+.index-architects { list-style: none; margin: 0; padding: 0; }
+.index-architects > li { margin: 0 0 1.1rem; }
+.index-architects .name { font-weight: 600; font-size: var(--t-base); }
+.building {
+  margin-left: 2.4rem;
+  text-indent: -1.4rem;
+  font-size: var(--t-base);
+  color: var(--ink-soft);
+}
+.building a { font-size: var(--t-base); }
+
+.index-persons { list-style: none; margin: 0; padding: 0; column-width: 22rem; column-gap: 2rem; }
+.index-persons li { margin: 0 0 0.35rem; break-inside: avoid; font-size: var(--t-base); }
+
+table.index {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-base);
+}
+table.index th, table.index td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.42rem 0.6rem;
+  border-bottom: 1px solid var(--rule);
+}
+table.index thead th {
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  background: var(--bg-soft);
+  border-bottom: 2px solid var(--rule-strong);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+table.index thead th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+table.index thead th.sortable:hover { color: var(--ink); }
+table.index thead th .arrow { margin-left: 0.3rem; color: var(--accent); }
+/* masquée et non retirée : la place reste prise, donc l'en-tête ne bouge pas d'un tri à l'autre */
+table.index thead th .arrow--mute { visibility: hidden; }
+/* La largeur des colonnes est tenue par le gabarit et non par le contenu : sans cela, un tri qui
+   change les lignes affichées redistribue les colonnes, et le tableau entier semble sauter. */
+table.index--search { table-layout: fixed; }
+table.index--search td { overflow-wrap: break-word; }
+table.index tbody tr:hover { background: #fbfaf8; }
+table.index td.number { text-align: right; font-variant-numeric: tabular-nums; width: 3rem; }
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  color: var(--ink-soft);
+  flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------------ notice */
+.notice__civil-status { font-size: var(--t-base); color: var(--ink-soft); margin-bottom: 1.2rem; }
+.notice__section { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
+.notice__section h2 { margin-top: 0; }
+.cross-refs { font-size: var(--t-base); }
+.cross-refs dt { font-family: var(--font-ui); font-size: var(--t-ui); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); margin-top: 0.8rem; }
+.cross-refs dd { margin: 0.2rem 0 0; }
+
+/* ---------------------------------------------------------------- messages */
+.status {
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius);
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  border: 1px solid var(--rule);
+  background: var(--bg-soft);
+}
+.status--error { border-color: #c0877c; background: #fcf3f1; color: #7a2518; }
+.status--empty { color: var(--ink-soft); }
+
+.figures { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0 0 1.6rem; padding: 0; list-style: none; }
+.figures li {
+  flex: 1 1 8rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0.7rem 0.9rem;
+  background: var(--bg-soft);
+  font-family: var(--font-ui);
+}
+.figures .n { display: block; font-size: var(--t-number); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); }
+.figures .quoi { font-size: var(--t-ui); color: var(--ink-soft); }
+
+/* ------------------------------------------------------- les cartes d'accueil
+   Trois entrées de plain-pied, et une image par entrée plutôt qu'un pictogramme : un visage pour
+   les personnes, une élévation pour les édifices, une carte pour les lieux. Les trois documents
+   sont du même monde — photographie, lavis et gravure des XVIIIe-XIXe siècles — et se tiennent
+   donc ensemble sans qu'on ait à les traiter.
+   Trois colonnes égales, et rien d'autre : les deux cartes qui portent un second accès l'ajoutent
+   dans leur bandeau, non dans un quatrième rectangle. Un accès de plus ne vaut pas une entrée de
+   plus.
+   La carte n'est pas un lien : ce sont les lignes du bandeau qui le sont, puisque deux des trois
+   en portent deux. Un lien enveloppant les aurait avalées. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem;
+  margin: 0 0 2.4rem;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  position: relative;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-soft);
+  display: flex;
+  flex-direction: column;
+  /* Au survol la carte se soulève d'un rien : le mouvement dit qu'elle mène quelque part, et
+     c'est tout ce qu'on lui demande de dire. */
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.card:hover,
+.card:focus-within {
+  transform: translateY(-3px);
+  border-color: var(--rule-strong);
+  box-shadow: 0 6px 18px rgb(28 26 23 / 0.13);
+}
+
+/* Hauteur imposée plutôt que rapport : les trois documents n'ont pas le même format, la vignette
+   en a un seul, et une hauteur en dur ne dépend d'aucun calcul du navigateur. Les trois cadres
+   ayant la même, les trois cartes s'alignent sans que la rangée ait à les égaliser — un bandeau
+   de deux lignes ne pousse donc pas ses voisines. */
+/* L'image est posée en calque dans son cadre : le bandeau peut ainsi lui passer dessus sans
+   prendre de place, et la hauteur de la carte reste celle du cadre. */
+.card__frame {
+  margin: 0;
+  position: relative;
+  /* De 500 à 600 px, suivant la largeur : à trois colonnes, le cadre vaut alors une fois et demie
+     sa largeur, ce qui est le format debout des documents qu'il montre — un portrait, une
+     élévation, une feuille de carte.
+     Les deux pixels retirés sont ceux du filet de la carte, au-dessus et au-dessous du cadre :
+     c'est la carte entière qui doit mesurer de 500 à 600, et non son image seule. */
+  height: clamp(calc(31.25rem - 2px), calc(40vw - 2px), calc(37.5rem - 2px));
+  overflow: hidden;
+}
+/* L'image déborde légèrement son cadre au repos (1,03) pour que l'agrandissement du survol n'ait
+   pas de bord à montrer, et que le mouvement parte d'une image déjà posée. */
+.card__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+  background: var(--bg-soft);
+  transform: scale(1.03);
+  transition: transform 0.5s ease;
+}
+.card:hover .card__frame img,
+.card:focus-within .card__frame img { transform: scale(1.09); }
+
+/* Le chiffre est dans l'image, au bas du rectangle. Le bandeau est clair et non plus sombre :
+   c'est la condition pour que le bleu du site y tienne. `--accent` (#00445e) donne 11,0:1 sur
+   cet ivoire, contre 1,54 sur le voile d'encre où il s'éteignait. Le fond est opaque à 93 % et
+   non plein, de sorte que la planche se devine encore dessous. */
+.card__caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 0.85rem 1rem 0.9rem;
+  background: rgb(244 241 236 / 0.93);
+  border-top: 1px solid var(--rule);
+  color: var(--ink);
+}
+.card__line { margin: 0; }
+.card__line--second { margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px solid var(--rule); }
+.card__link { display: block; border: 0; color: inherit; }
+/* Toute la carte, illustration comprise, mène au premier de ses accès. Le calque est un lien
+   à part, frère de l'image et non enfant du bandeau : posé dans le bandeau, il se serait mesuré
+   sur lui — un élément positionné sert de cadre de référence à ce qu'il contient — et n'aurait
+   couvert que le texte. Il est hors du parcours de tabulation et masqué aux lecteurs d'écran,
+   qui trouvent la même destination sur le chiffre lui-même. */
+.card__surface { position: absolute; inset: 0; z-index: 2; border: 0; }
+/* Les lignes repassent par-dessus le calque : sans quoi « personnes citées » mènerait aux
+   architectes comme le reste de la carte. */
+.card__line { position: relative; z-index: 3; }
+.card__n {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  /* le bleu du filet de bandeau, tel quel */
+  color: var(--accent);
+  transition: color 0.3s ease;
+}
+.card__label { font-family: var(--font-ui); font-size: var(--t-ui); color: var(--ink-soft); }
+.card__link:hover .card__n,
+.card:hover .card__line:first-child .card__n { color: var(--link); }
+.card__link:hover .card__label { color: var(--ink); text-decoration: underline; }
+/* La seconde ligne d'une carte est une mention, pas un titre : son chiffre descend d'un cran. */
+.card__line--second .card__n { font-size: 1.45rem; }
+
+/* Un second accès qui ne compte rien porte son nom là où les autres portent leur chiffre : même
+   place, même famille de caractères, un cran plus bas que le chiffre de tête. */
+.card__title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  line-height: 1.15;
+  color: var(--accent);
+  transition: color 0.3s ease;
+}
+/* Tant que la carte interactive n'existe pas, sa ligne ne doit pas s'annoncer comme un lien : ni
+   curseur, ni couleur de lien, ni souligné au survol. Elle reste lisible, en encre douce. */
+.card__link--waiting { cursor: default; }
+.card__link--waiting .card__title { color: var(--ink-soft); }
+.card__link--waiting:hover .card__label { color: var(--ink-soft); text-decoration: none; }
+
+/* C'est une édition : on doit savoir ce qu'on regarde. Le crédit reste dans la carte, sous les
+   chiffres et sur le même bandeau — en encre douce, le bandeau étant devenu clair. */
+.card__credit {
+  margin: 0.6rem 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+/* Sous 48 rem, les trois colonnes n'ont plus la place : les cartes se rangent l'une sous l'autre
+   et leurs cadres se raccourcissent. */
+/* Au pli, une seule colonne, et des cadres plus courts qu'au poste de travail : à pleine
+   largeur, trois cartes de 500 px feraient un mètre et demi de défilement avant le premier mot
+   de la page. 26 rem gardent le format debout sans l'imposer. */
+@media (max-width: 48rem) {
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .card__frame { height: 26rem; }
+}
+
+/* Qui a demandé moins de mouvement n'en aura aucun : ni soulèvement, ni agrandissement. */
+@media (prefers-reduced-motion: reduce) {
+  .card, .card__frame img { transition: none; }
+  .card:hover, .card:focus-within { transform: none; }
+  .card:hover .card__frame img, .card:focus-within .card__frame img { transform: scale(1.03); }
+}
+
+
+/* Table filter row: one field per column, under the header. The background repeats the header's
+   so that the two lines read as one band, and each field takes the whole width of the column it
+   filters. */
+.index__filters th {
+  padding: 0.3rem 0.5rem 0.5rem;
+  background: var(--bg-nav);
+  border-bottom: 1px solid var(--rule);
+  cursor: auto;
+}
+.index__filter {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-ui);
+  font-size: var(--t-note);
+  font-weight: 400;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+}
+.index__filter:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ------------------------------------------------------------------ recherche
+ * Un tableau de notices d'architectes au centre, les facettes à gauche, les
+ * rebonds en dessous — même répartition que la vue de liste de dil-vue.
+ */
+.footer__inner a { color: inherit; }
+.footer__inner a:hover { color: var(--ink); }
+
+.search {
+  display: grid;
+  grid-template-columns: var(--facets-width) 1fr;
+  gap: 1.6rem;
+  align-items: start;
+}
+.search--no-facets { grid-template-columns: 1fr; }
+.facets-backdrop { display: none; }
+.search__results { min-width: 0; }
+
+.field--wide { flex: 1 1 22rem; }
+.facets-toggle { margin-left: auto; }
+
+/* le nom de l'architecte et le nombre de ses bâtiments */
+/* Retrait pendant : la marque occupe le retrait, et le nom revient à la ligne sous son propre
+   début plutôt que sous la pastille. La valeur est celle de la marque — 1,45 em de pastille et
+   0,3 em d'approche —, et « n édifices » la reprend pour s'aligner sur le nom. Le rembourrage de
+   la cellule est ajouté à ce retrait, sans quoi la pastille sortirait du tableau par la gauche au
+   lieu de s'aligner sur « NOM ». */
+/* Les deux cellules de la ligne répartissent leur contenu de haut en bas : le nom et les communes
+   en haut, les effectifs et la citation en bas. Les deux secondes se retrouvent ainsi sur la même
+   ligne d'une colonne à l'autre, ce qui tient lieu du filet qui les séparait.
+
+   L'espace entre les communes et la citation vient de la marge des paragraphes de l'article ; seul
+   le dernier paragraphe d'une cellule — la citation — en est dispensé. */
+/* le retrait pendant passe sur la ligne du nom, la cellule étant devenue une colonne flexible ;
+   le rembourrage de la cellule s'y ajoute pour que la pastille s'aligne sur « NOM » */
+.search__name-line { display: block; padding-left: 1.75em; text-indent: -1.75em; }
+.search__name .name, .search__name a { font-weight: 600; }
+/* le nom ne se souligne qu'au survol : dans une colonne de noms, le filet permanent fait une
+   trame de traits qui alourdit la lecture */
+.search__name a { border-bottom-color: transparent; }
+.search__name a:hover { border-bottom-color: currentColor; }
+.search__no-notice { font-weight: 600; }
+/* l'effectif ouvre la ligne des communes ; il en est le dénombrement, pas une ligne à part */
+.search__kind { font-family: var(--font-ui); color: var(--ink-soft); }
+
+/* Marque de qualité : le A-compas en pastille, qui ne désigne que les architectes — le même
+   dessin que le favicon, la lettre en `--mark` sur un disque de `--disc`.
+   Une personne citée reçoit le même retrait, vide, pour que la colonne garde son bord.
+   La pastille étant ronde, le dessin est carré. Elle passe la hauteur de la ligne : le A y est
+   réduit par le disque, et à 1 em il ne restait qu'une tache. */
+.entity-mark {
+  display: inline-block;
+  height: 1.45em;
+  width: 1.45em;
+  vertical-align: -0.38em;
+  margin-right: 0.3em;
+  fill: currentColor;
+  /* dans une facette, qui est un conteneur flex, la marque ne doit pas être comprimée */
+  flex: 0 0 auto;
+}
+.entity-mark--empty { margin-right: 0; width: 1.75em; }
+.search__name .entity-mark--architect { color: var(--mark); }
+/* dans les facettes la marque est identique à celle du tableau : la pastille ne s'adoucit pas,
+   elle perdrait son contraste avec la lettre */
+.facets__list .entity-mark { color: var(--mark); }
+.mark-a__disc { fill: var(--disc); }
+
+/* lien vers l'index que la facette double. La famille est reprise ici : ces h3 sont dans
+   l'article, et hériteraient sans cela de la didone des titres, alors qu'ils sont des
+   étiquettes d'interface. */
+.facets__group h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--font-ui);
+  /* même retrait des deux côtés que l'en-tête de la colonne et que les cellules du tableau ; le
+     filet, lui, garde toute la largeur, comme celui des en-têtes de colonnes */
+  padding: 0 0.6rem 0.25rem;
+}
+.facets__index { text-transform: none; letter-spacing: 0; white-space: nowrap; }
+.search__n-buildings {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: var(--t-note);
+  color: var(--ink-soft);
+  margin-top: 0.15rem;
+}
+/* seconde colonne : l'œuvre, puis l'extrait sous un filet */
+.search__towns { margin: 0; font-size: var(--t-ui); color: var(--ink-soft); }
+/* L'extrait est une citation, et un guillemet ouvrant le dit — comme dans les résultats de DIL.
+   Il est posé en `::before` absolu : le texte garde ainsi son propre alignement, le guillemet
+   occupant la marge que lui ménage le retrait.
+
+   Le signe est le chevron français, dans la linéale de la page : la double apostrophe anglaise
+   de Jost se lit comme deux barres et non comme un guillemet, et aller chercher le « “ » d'une
+   Georgia ferait venir une serif pour un seul caractère. */
+/* la citation est en italique : c'est ce qui la détache de ce qui précède, à la place du filet */
+.search__excerpt {
+  position: relative;
+  margin: 0;
+  font-style: italic;
+  padding-left: 1.05rem;
+  font-size: var(--t-base);
+  line-height: 1.5;
+}
+.search__excerpt::before {
+  content: '«';
+  position: absolute;
+  left: 0;
+  /* Le bas du chevron se pose sur la ligne de base de la première ligne. La valeur n'est pas
+     réglée à l'œil : elle se déduit des métriques de Jost (montante 1,07, descendante 0,375 pour
+     1000 unités, bas du glyphe à 0,007 au-dessus de sa propre ligne de base) rapportées au corps
+     du paragraphe et à celui du chevron. Elle tient aux deux corps à la fois : changer l'un ou
+     l'autre demande de la reprendre. Le corps est celui de l'interligne, 1,5 rem, et le retrait
+     suit la chasse du glyphe — 0,531 em, soit 12,7 px — plus une approche. */
+  top: -0.109em;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--link);
+}
+.search__access { white-space: nowrap; font-family: var(--font-ui); font-size: var(--t-ui); }
+
+/* ---------------------------------------------------------------- facettes */
+.facets { font-family: var(--font-ui); font-size: var(--t-ui); }
+/* L'en-tête de la colonne de filtres reprend celui du tableau : même ton, même fond, même filet,
+   même retrait de 0,6 rem que `table.index th`, et la même position collante — les deux colonnes
+   partent donc de la même ligne et la gardent au défilement. La règle nomme l'élément, sans quoi
+   `.article h2` l'emporterait. */
+.facets__close { display: none; }
+.facets h2.facets__title {
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  background: var(--bg-soft);
+  border-bottom: 2px solid var(--rule-strong);
+  margin: 0 0 1.1rem;
+  padding: 0.42rem 0.6rem;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  /* en panneau, la croix de fermeture se range à l'autre bout de la même ligne */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.facets__group { margin-bottom: 1.2rem; }
+.facets__group h3 {
+  font-size: var(--t-note);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  margin: 0 0 0.4rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.facets__empty { color: var(--ink-soft); margin: 0; padding: 0 0.6rem; }
+/* Le retrait vient de `.article ul`, qui l'emporte en spécificité sur une simple classe : il faut
+   donc le reprendre avec le sélecteur d'élément. Toute la colonne s'aplombe sur le même retrait
+   que les cellules du tableau, en-tête compris. */
+ul.facets__list { list-style: none; margin: 0; padding: 0 0.6rem; }
+.facets__list button {
+  display: flex;
+  width: 100%;
+  gap: 0.5rem;
+  align-items: baseline;
+  background: none;
+  border: 0;
+  padding: 0.22rem 0;
+  font: inherit;
+  color: var(--link);
+  text-align: left;
+  cursor: pointer;
+}
+.facets__list button:hover .facets__value { text-decoration: underline; }
+.facets__list button.active { color: var(--ink); font-weight: 600; }
+/* La coche ouvre la ligne, et la marque la suit. Aucune place ne lui est réservée quand elle n'est
+   pas là : une valeur retenue se décale donc vers la droite, comme un onglet qui avance. */
+.facets__state { flex: 0 0 auto; color: var(--accent); }
+.facets__value { flex: 1 1 auto; }
+
+/* La qualité se lit autrement que les autres facettes : la pastille se centre sur le libellé au
+   lieu de s'asseoir sur sa ligne de base, et la ligne des architectes n'est pas un bouton.
+   Deux écarts différents sur une même ligne, donc deux moyens : l'intervalle de la ligne tient la
+   marque contre son libellé, à l'approche du tableau, et une marge à gauche de la marque rétablit
+   devant elle l'écart que les autres facettes mettent entre la coche et leur valeur. */
+.facets__list--kind .facets__row { align-items: center; gap: 0.3rem; }
+.facets__list--kind .entity-mark { margin-left: 0.2rem; margin-right: 0; }
+.facets__row--fixed {
+  display: flex;
+  width: 100%;
+  gap: 0.5rem;
+  padding: 0.22rem 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+/* une largeur minimale pour que les effectifs ne décalent pas ce qui les précède : sans elle,
+   « 4 » et « 23 » ne laissent pas la coche au même endroit d'une ligne à l'autre */
+.facets__n {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  min-width: 1.7em;
+  text-align: right;
+}
+.facets__truncated {
+  font-size: var(--t-note);
+  color: var(--ink-soft);
+  font-style: italic;
+  margin: 0.3rem 0 0 0;
+  padding: 0 0.6rem;
+}
+.facets__more {
+  background: none;
+  border: 0;
+  padding: 0.3rem 0.6rem 0;
+  font: inherit;
+  font-size: var(--t-ui);
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.facets__active {
+  margin-bottom: 1.2rem;
+  /* le rembourrage latéral est celui de la colonne, pour que le contenu de l'encadré s'aplombe
+     sur les libellés qui le suivent */
+  padding: 0.6rem;
+  background: var(--bg-soft);
+  border-radius: var(--radius);
+}
+.facets__active-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: var(--t-note);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  margin-bottom: 0.45rem;
+}
+.facets__all { background: none; border: 0; padding: 0; font: inherit; color: var(--link); cursor: pointer; text-decoration: underline; }
+.facets__tags { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; }
+.facets__tags button {
+  background: var(--bg);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  padding: 0.12rem 0.4rem;
+  font: inherit;
+  font-size: var(--t-ui);
+  cursor: pointer;
+}
+.facets__tags button:hover { border-color: var(--link); color: var(--link); }
+
+/* ----------------------------------------------------------------- rebonds */
+.pivots { margin-top: 2.2rem; padding-top: 1.1rem; border-top: 2px solid var(--rule-strong); }
+.pivots__lede { font-size: var(--t-ui); color: var(--ink-soft); margin: 0 0 0.7rem 0; }
+.pivots__bar { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; }
+.pivots__bar button {
+  background: var(--bg-soft);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0.3rem 0.6rem;
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  color: var(--link);
+  cursor: pointer;
+}
+.pivots__bar button:hover { border-color: var(--rule-strong); }
+.pivots__bar button.active { background: var(--bg); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.pivots__chevron { color: var(--ink-soft); margin-left: 0.25rem; }
+.pivots__panel { margin-top: 0.8rem; padding-left: 0.9rem; border-left: 3px solid var(--rule); }
+.pivots__list { list-style: none; margin: 0; padding: 0; }
+.pivots__list li { padding: 0.3rem 0; border-bottom: 1px solid var(--rule); font-size: var(--t-base); }
+.pivots__architects, .pivots__excerpt { color: var(--ink-soft); font-size: var(--t-ui); }
+.pivots__excerpt { display: block; }
+.pivots__more { font-size: var(--t-ui); color: var(--ink-soft); margin: 0.6rem 0 0 0; }
+.pivots__more .button { margin-left: 0.5rem; }
+
+/* lu par les lecteurs d'écran, invisible à l'œil */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ écrans étroits
+   Les points de rupture sont ceux des autres sites de l'équipe : 1024 px, où les filtres passent
+   en panneau, et 768 px, où le tableau se replie en blocs. */
+
+@media (max-width: 1024px) {
+  /* les résultats prennent toute la largeur ; les facettes les recouvrent au lieu de les pousser */
+  .search, .search--no-facets { grid-template-columns: minmax(0, 1fr); }
+
+  .facets-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 39;
+    animation: fond-paraitre 0.2s ease;
+  }
+  .facets {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 85vw;
+    max-width: 440px;
+    height: 100dvh;
+    overflow-y: auto;
+    z-index: 40;
+    background: var(--bg);
+    padding: 0 1.2rem 1.5rem;
+    box-shadow: 2px 0 16px rgba(0, 0, 0, 0.25);
+    animation: panneau-entrer 0.25s ease;
+  }
+  /* l'en-tête du panneau reste visible pendant qu'il défile, et porte sa croix */
+  .facets h2.facets__title {
+    margin: 0 -1.2rem 1.1rem;
+    padding: 0.9rem 1.2rem;
+  }
+  .facets__close {
+    display: block;
+    border: 0;
+    background: none;
+    padding: 0 0.2rem;
+    font-size: 1.4rem;
+    line-height: 1;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .facets__close:hover { color: var(--ink); background: none; }
+
+  @keyframes panneau-entrer {
+    from { transform: translateX(-100%); }
+    to { transform: none; }
+  }
+  @keyframes fond-paraitre {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .facets, .facets-backdrop { animation: none; }
+}
+
+/* En dessous de 768 px, le tableau des résultats se replie en blocs : deux colonnes de 28 % et
+   72 % sur un écran de téléphone ne laisseraient aux noms qu'une centaine de pixels. Chaque
+   notice devient donc un bloc — le nom, puis le dénombrement et les communes, puis la citation —,
+   séparé du suivant par le filet qui séparait les lignes.
+
+   L'en-tête perd sa seconde cellule, qui ne nommait qu'une colonne disparue, et garde la
+   première : c'est elle qui porte le tri par nom. */
+@media (max-width: 768px) {
+  table.index--search,
+  table.index--search tbody,
+  table.index--search tr,
+  table.index--search td {
+    display: block;
+    width: auto;
+  }
+  table.index--search { table-layout: auto; }
+  table.index--search thead { display: block; }
+  table.index--search thead tr { display: block; }
+  table.index--search thead th:nth-child(2) { display: none; }
+  /* la largeur de colonne est posée en attribut de style par le composant : il faut la lever */
+  table.index--search thead th { display: block; width: auto !important; }
+
+  table.index--search tbody tr {
+    padding: 0.5rem 0 0.7rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  table.index--search tbody td { border: 0; padding: 0 0.6rem; }
+  table.index--search td.search__work { margin-top: 0.3rem; }
+  /* le retrait pendant du nom est déjà porté par sa ligne : la cellule n'y ajoute rien, sans quoi
+     il serait compté deux fois et le nom partirait au milieu de l'écran */
+  table.index td.search__name { padding-left: 0.6rem; }
+  /* la citation s'aligne sur les communes plutôt que de s'en détacher par un retrait */
+  .search__excerpt { padding-left: 1.05rem; }
+}
+
+/* --------------------------------------------------------------- pied de page
+   Trois colonnes, comme sur les sites DOTS, et deux fonds : le bloc du titre reprend l'encre du
+   bandeau et vient border la colonne de gauche, le reste du pied est d'un ton plus clair. Les
+   liens suivent immédiatement ce bloc, au lieu d'être repoussés au milieu de la page. */
+.footer {
+  margin-top: auto;
+  background: var(--footer-bg);
+  color: #b9b1a5;
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+}
+.footer__inner {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 2.2rem 1.5rem;
+  display: grid;
+  grid-template-columns: 19rem minmax(0, 1fr) auto;
+  gap: 1.6rem 2.6rem;
+  align-items: start;
+}
+/* le bloc déborde le rembourrage du pied pour venir au bord de la colonne de contenu */
+.footer__title {
+  align-self: stretch;
+  background: var(--chrome);
+  margin: -2.2rem 0 -2.2rem -1.5rem;
+  padding: 2.2rem 1.8rem 2.2rem 1.5rem;
+  font-family: var(--font-display);
+  font-size: var(--t-h3);
+  line-height: 1.25;
+  color: #d8d2c8;
+}
+.footer__byline {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: var(--t-note);
+  color: #8d857a;
+  margin-top: 0.5rem;
+}
+.footer__links ul { list-style: none; margin: 0; padding: 0; }
+.footer__links li { margin-bottom: 0.3rem; }
+.footer a { color: #d8d2c8; border: 0; }
+.footer a:hover { color: #fff; text-decoration: underline; }
+.footer__enc { display: block; justify-self: end; border: 0; }
+.footer__enc img { display: block; width: auto; height: 3.2rem; }
+
+@media (max-width: 62rem) {
+  .footer__inner { grid-template-columns: minmax(0, 1fr); }
+  .footer__title { margin: -2.2rem -1.5rem 0; padding: 1.8rem 1.5rem; }
+  .footer__enc { justify-self: start; }
+}
+
+/* ------------------------------------------------------------------ mobile */
+@media (max-width: 62rem) {
+  .container { grid-template-columns: minmax(0, 1fr); }
+  .article { padding: 1.2rem 1.1rem 1.6rem; }
+  .index-persons { column-width: auto; }
+}
+
+@media print {
+  .banner__links, .footer, .toolbar, .letters, .pagination { display: none !important; }
+  /* les fonds ne s'impriment pas : le bandeau rend son aplat, le titre garde son encre */
+  .banner { background: none; border-bottom-width: 1px; border-bottom-color: var(--rule-strong); }
+  .logotype { color: var(--ink); }
+  .container { display: block; max-width: none; padding: 0; }
+  .article { border: 0; padding: 0; }
+  body { background: #fff; }
+}
+
+
+/* ===================================================================== fonds d'épure (maquettes)
+   Trois fonds à comparer en place — voir `components/ui/fonds.js` pour la géométrie et
+   `FondEpure.vue` pour le rendu. Provisoire : quand l'un sera retenu, les deux autres, le
+   sélecteur et ce commentaire partent avec eux.
+
+   Deux poids seulement, comme dans le monogramme : le trait de construction et le tracé. Ils ne
+   se distinguent que par l'opacité, la couleur étant celle de la marque. C'est ici qu'on règle la
+   présence du fond, et nulle part ailleurs. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--mark);
+  overflow: clip;
+  /* Le fond est plus présent dans les gouttières que sous le texte. Les arrêts ne sont pas
+     choisis à l'œil : ils se calent sur le bord de la colonne de contenu, qui fait `--page-width`
+     centrée. La pleine encre court jusqu'à cinquante pixels de ce bord, puis descend sur quatre-
+     vingts pixels et n'atteint le palier que trente pixels **à l'intérieur** de la colonne : la
+     zone pâle commence donc au texte même, et non avant lui. La descente suit une courbe en S
+     — trois arrêts intermédiaires aux quarts, valeurs 0,156 / 0,5 / 0,844 —, faute de quoi un
+     dégradé linéaire laisse voir ses deux coins. Un fondu long, proportionnel à la gouttière, a
+     été essayé puis écarté : il mangeait le bord. Le masque du dessin, lui, reste vertical : les
+     deux se multiplient.
+
+     `--dip` est le palier du milieu. Une planche qui relève sa force doit baisser son creux
+     d'autant, sans quoi la hausse profite aussi à la partie qui porte le texte ; c'est pourquoi
+     il se pose depuis la fiche du relevé et non seulement ici. */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 calc(50% - var(--page-width) / 2 - 50px),
+    rgb(0 0 0 / calc(1 - 0.15625 * (1 - var(--dip, 0.22)))) calc(50% - var(--page-width) / 2 - 30.0px),
+    rgb(0 0 0 / calc(1 - 0.5 * (1 - var(--dip, 0.22)))) calc(50% - var(--page-width) / 2 - 10.0px),
+    rgb(0 0 0 / calc(1 - 0.84375 * (1 - var(--dip, 0.22)))) calc(50% - var(--page-width) / 2 + 10.0px),
+    rgb(0 0 0 / var(--dip, 0.22)) calc(50% - var(--page-width) / 2 + 30px),
+    rgb(0 0 0 / var(--dip, 0.22)) calc(50% + var(--page-width) / 2 - 30px),
+    rgb(0 0 0 / calc(1 - 0.84375 * (1 - var(--dip, 0.22)))) calc(50% + var(--page-width) / 2 - 10.0px),
+    rgb(0 0 0 / calc(1 - 0.5 * (1 - var(--dip, 0.22)))) calc(50% + var(--page-width) / 2 + 10.0px),
+    rgb(0 0 0 / calc(1 - 0.15625 * (1 - var(--dip, 0.22)))) calc(50% + var(--page-width) / 2 + 30.0px),
+    #000 calc(50% + var(--page-width) / 2 + 50px),
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 calc(50% - var(--page-width) / 2 - 50px),
+    rgb(0 0 0 / calc(1 - 0.15625 * (1 - var(--dip, 0.22)))) calc(50% - var(--page-width) / 2 - 30.0px),
+    rgb(0 0 0 / calc(1 - 0.5 * (1 - var(--dip, 0.22)))) calc(50% - var(--page-width) / 2 - 10.0px),
+    rgb(0 0 0 / calc(1 - 0.84375 * (1 - var(--dip, 0.22)))) calc(50% - var(--page-width) / 2 + 10.0px),
+    rgb(0 0 0 / var(--dip, 0.22)) calc(50% - var(--page-width) / 2 + 30px),
+    rgb(0 0 0 / var(--dip, 0.22)) calc(50% + var(--page-width) / 2 - 30px),
+    rgb(0 0 0 / calc(1 - 0.84375 * (1 - var(--dip, 0.22)))) calc(50% + var(--page-width) / 2 - 10.0px),
+    rgb(0 0 0 / calc(1 - 0.5 * (1 - var(--dip, 0.22)))) calc(50% + var(--page-width) / 2 + 10.0px),
+    rgb(0 0 0 / calc(1 - 0.15625 * (1 - var(--dip, 0.22)))) calc(50% + var(--page-width) / 2 + 30.0px),
+    #000 calc(50% + var(--page-width) / 2 + 50px),
+    #000 100%
+  );
+}
+
+.backdrop__drawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* La trame couvre toute la page, quelle que soit sa longueur, et s'efface vers le haut : le
+   titre, la barre d'outils et l'en-tête du tableau ne se lisent pas par-dessus un tracé. */
+.backdrop__drawing--grid {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 18%);
+}
+
+/* Une figure ne se répète pas : elle tient dans la fenêtre, et comme le fond est fixe, elle y
+   reste pendant que les notices défilent — c'est le geste de la grille animée de data.chartes. Le
+   dégradé la fait naître sous le bandeau et mourir avant le bas de l'écran. */
+.backdrop__drawing--figure {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 26%, #000 78%, transparent 100%);
+}
+
+/* Un plan d'archives : même logique d'adhérence que les figures, mais l'image porte déjà sa
+   pâleur — elle est aplatie à la fabrication (voir `fonds.js`), comme le fait le fond de
+   architectes.org. Le feuillet tient dans la hauteur de l'écran, entier : un plan rogné n'est
+   plus un plan. */
+.backdrop__plate {
+  /* Débordement voulu : la couche est plus grande que la fenêtre, de sorte que le cadrage morde
+     au-delà du bord de la feuille. Sans cela, ce sont les marges blanches du relevé qui tombent
+     dans les nôtres, et les gouttières ne montrent rien. */
+  position: absolute;
+  inset: -7%;
+  background-repeat: no-repeat;
+  /* calé à gauche : le relevé commence au bord de la page, et le regard le prend d'un bout à
+     l'autre au lieu de le trouver posé au milieu */
+  background-position: left center;
+  /* `cover` et non `contain` : le relevé couvre la fenêtre d'un bord à l'autre, quitte à être
+     recoupé en haut et en bas. C'est le parti de architectes.org — le plan y est un papier
+     peint, pas une planche posée au milieu. */
+  background-size: cover;
+  /* l'image est détourée et à pleine encre : c'est ici, et ici seulement, que se règle sa
+     présence */
+  /* Pleine valeur : c'est le masque des gouttières qui l'atténue là où le texte se lit. */
+  opacity: 0.4;
+  /* le carton blanc ayant disparu, le relevé n'a plus besoin de s'effacer si tôt sous l'en-tête */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 88%, transparent 100%);
+}
+
+/* La page sous un plan : le carton blanc disparaît, le relevé devient le papier. L'en-tête du
+   tableau et le bandeau des facettes gardent leur fond, eux : ce sont des bandes de repère, et
+   elles doivent rester lisibles par-dessus le trait. */
+.article--bare {
+  background: transparent;
+  border-color: transparent;
+}
+
+.backdrop__faint { opacity: 0.09; }
+.backdrop__strong { opacity: 0.15; }
+
+/* La trame est partout à la fois : elle doit être plus discrète qu'une figure, qui n'occupe
+   qu'un endroit. */
+.backdrop--planche .backdrop__faint { opacity: 0.05; }
+.backdrop--planche .backdrop__strong { opacity: 0.08; }
+
+/* ------------------------------------------------------------------ sélecteur de maquette
+   Outil de travail, non livré : `SelecteurFond` ne se monte que dans le serveur de
+   développement. */
+.backdrop-picker {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.3rem 0.45rem;
+  background: var(--bg);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.backdrop-picker__title {
+  margin-right: 0.2rem;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.backdrop-picker__choice {
+  font: inherit;
+  padding: 0.18rem 0.45rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.backdrop-picker__choice:hover { background: var(--bg-nav); }
+
+.backdrop-picker__choice--active {
+  background: var(--accent);
+  color: #f4f1ec;
+}
+
+/* le sélecteur range les fonds par provenance : une ligne par famille */
+.backdrop-picker { flex-wrap: wrap; max-width: 30rem; justify-content: flex-end; }
+.backdrop-picker__group { display: flex; align-items: center; gap: 0.2rem; }

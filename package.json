@@ -1,0 +1,31 @@
+{
+  "name": "architectes-vue",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Front-end Vue 3 du Répertoire des architectes diocésains du XIXe siècle",
+  "scripts": {
+    "serve": "node manage.mjs serve",
+    "build": "node manage.mjs build",
+    "preview": "node manage.mjs preview",
+    "settings": "node manage.mjs settings"
+  },
+  "dependencies": {
+    "@fontsource/bodoni-moda": "^5.3.0",
+    "@fontsource/jost": "^5.3.0",
+    "axios": "1.9.0",
+    "vue": "3.5.13",
+    "vue-router": "4.5.0",
+    "vuex": "4.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "5.2.1",
+    "vite": "6.3.5",
+    "zod": "4.3.6"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+}
